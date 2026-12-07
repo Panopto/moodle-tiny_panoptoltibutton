@@ -34,7 +34,8 @@ namespace tiny_panoptoltibutton;
  */
 final class plugininfo_test extends \advanced_testcase {
     /**
-     * Skip when plugininfo.php would fatal on a missing block_panopto require.
+     * Skip when plugininfo.php would fatal on a missing block_panopto require, and disable
+     * manual-enrol welcome emails so test setup does not initialise the page theme.
      *
      * @return void
      */
@@ -47,6 +48,9 @@ final class plugininfo_test extends \advanced_testcase {
         if (!file_exists($utility)) {
             $this->markTestSkipped('block_panopto is not installed');
         }
+
+        $this->resetAfterTest();
+        set_config('sendcoursewelcomemessage', ENROL_DO_NOT_SEND_EMAIL, 'enrol_manual');
     }
 
     /**
@@ -62,6 +66,7 @@ final class plugininfo_test extends \advanced_testcase {
         $this->setUser($user);
         $COURSE = $course;
         $context = \context_course::instance($course->id);
+        $PAGE = new \moodle_page();
         $PAGE->set_course($course);
         $PAGE->set_context($context);
         $PAGE->set_url(new \moodle_url('/course/view.php', ['id' => $course->id]));
@@ -107,8 +112,6 @@ final class plugininfo_test extends \advanced_testcase {
     public function test_configuration_includes_course_and_omits_secrets(): void {
         global $DB;
 
-        $this->resetAfterTest();
-
         $course = $this->getDataGenerator()->create_course();
         $typeid = $this->create_matching_panopto_tool();
 
@@ -134,8 +137,6 @@ final class plugininfo_test extends \advanced_testcase {
      * @covers \tiny_panoptoltibutton\plugininfo::get_plugin_configuration_for_context
      */
     public function test_configuration_gives_tool_to_granted_roles(): void {
-        $this->resetAfterTest();
-
         $toolid = $this->create_matching_panopto_tool();
         $course = $this->getDataGenerator()->create_course();
 
@@ -157,8 +158,6 @@ final class plugininfo_test extends \advanced_testcase {
      * @covers \tiny_panoptoltibutton\plugininfo::get_plugin_configuration_for_context
      */
     public function test_configuration_withholds_tool_without_capability(): void {
-        $this->resetAfterTest();
-
         $toolid = $this->create_matching_panopto_tool();
         $course = $this->getDataGenerator()->create_course();
 
@@ -181,8 +180,6 @@ final class plugininfo_test extends \advanced_testcase {
      * @covers \tiny_panoptoltibutton\plugininfo::get_plugin_configuration_for_context
      */
     public function test_configuration_flags_active_panopto_filter(): void {
-        $this->resetAfterTest();
-
         $course = $this->getDataGenerator()->create_course();
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
 
@@ -201,8 +198,6 @@ final class plugininfo_test extends \advanced_testcase {
      * @covers \tiny_panoptoltibutton\plugininfo::get_plugin_configuration_for_context
      */
     public function test_configuration_does_not_flag_inactive_panopto_filter(): void {
-        $this->resetAfterTest();
-
         $course = $this->getDataGenerator()->create_course();
         $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
 
