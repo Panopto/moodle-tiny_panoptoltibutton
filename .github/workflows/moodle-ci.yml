@@ -123,6 +123,7 @@ jobs:
       #     using the Moodle App.
       - name: Install moodle-plugin-ci
         run: |
+          moodle-plugin-ci add-plugin Panopto/Moodle-2.0-plugin-for-Panopto
           moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
         env:
           DB: ${{ matrix.database }}
